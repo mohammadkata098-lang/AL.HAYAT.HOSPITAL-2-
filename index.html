@@ -3,174 +3,377 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مشفى الحياة | نظام الإدارة المتكامل</title>
+  <title>مشفى الحياة | نظام الإدارة</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --surface: #ffffff;
-      --soft: #f8fafc;
-      --primary: #0d9488;
-      --primary-dark: #0f766e;
-      --accent: #0284c7;
-      --text: #0f172a;
+      --bg: #f4fbf9;
+      --card: #ffffff;
+      --soft: #eef8f5;
+      --mint: #10b981;
+      --mint-dark: #047857;
+      --mint-light: #d1fae5;
+      --sky: #0ea5e9;
+      --ink: #0f172a;
       --muted: #64748b;
-      --danger: #e11d48;
-      --danger-soft: #ffe4e6;
-      --success: #15803d;
-      --success-soft: #dcfce7;
-      --border: #e2e8f0;
-      --shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+      --rose: #e11d48;
+      --rose-soft: #ffe4e6;
+      --line: #e2ece9;
+      --shadow: 0 12px 30px rgba(4, 120, 87, 0.08);
     }
     * { box-sizing: border-box; font-family: 'Cairo', Tahoma, Arial, sans-serif; }
     body {
-      margin: 0; min-height: 100vh; color: var(--text);
-      background: linear-gradient(155deg, #f0fdfa 0%, #f8fafc 50%, #e0f2fe 100%);
+      margin: 0; min-height: 100vh; color: var(--ink);
+      background: radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.12), transparent 38%),
+                  radial-gradient(circle at 85% 12%, rgba(14, 165, 233, 0.1), transparent 38%),
+                  var(--bg);
     }
     #login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
-    .login-shell {
-      width: 100%; max-width: 940px; background: var(--surface); border-radius: 24px;
-      overflow: hidden; display: grid; grid-template-columns: 1.08fr 0.92fr; box-shadow: var(--shadow);
+    .login-card {
+      width: 100%; max-width: 920px; background: var(--card); border-radius: 28px;
+      overflow: hidden; display: grid; grid-template-columns: 1.05fr 0.95fr;
+      box-shadow: 0 24px 55px rgba(15, 23, 42, 0.09); border: 1px solid var(--line);
     }
-    .login-banner {
-      background: linear-gradient(145deg, #0f766e, #0d9488 55%, #0284c7);
-      color: #fff; padding: 30px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+    .login-side {
+      background: linear-gradient(155deg, #065f46 0%, #10b981 60%, #34d399 100%);
+      color: #fff; padding: 32px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
     }
-    .login-visual-img { width: 100%; height: 165px; object-fit: cover; border-radius: 16px; border: 2px solid rgba(255,255,255,0.35); }
-    .login-panel { padding: 34px; display: flex; flex-direction: column; justify-content: center; }
+    .login-img { width: 100%; height: 170px; object-fit: cover; border-radius: 18px; border: 2px solid rgba(255,255,255,0.4); }
+    .login-form { padding: 36px 32px; display: flex; flex-direction: column; justify-content: center; }
     .field { margin-bottom: 14px; }
     label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: #334155; }
     input, select {
-      width: 100%; padding: 10px 13px; border-radius: 12px; border: 1.5px solid var(--border);
-      background: var(--soft); font-size: 14px;
+      width: 100%; padding: 11px 14px; border-radius: 14px; border: 1.5px solid var(--line);
+      background: var(--soft); font-size: 14px; color: var(--ink);
     }
+    input:focus, select:focus { outline: none; border-color: var(--mint); background: #fff; box-shadow: 0 0 0 4px rgba(16,185,129,0.14); }
     .btn {
-      border: none; border-radius: 12px; padding: 11px 16px; font-size: 14px; font-weight: 700;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 14px; padding: 11px 16px; font-size: 14px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.15s;
     }
-    .btn-primary { width: 100%; padding: 12px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; }
-    .btn-add { margin-top: 14px; width: 100%; padding: 11px; background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; }
-    .btn-danger { background: var(--danger-soft); color: var(--danger); padding: 6px 12px; font-size: 12px; }
-    .error-msg { display: none; color: var(--danger); background: var(--danger-soft); padding: 8px 12px; border-radius: 10px; font-weight: 700; margin-top: 8px; }
-    #app-screen { display: none; padding-bottom: 48px; }
-    .topbar {
-      position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.95);
-      border-bottom: 1px solid var(--border); padding: 12px 22px;
+    .btn:hover { transform: translateY(-1px); }
+    .btn-go { width: 100%; padding: 13px; background: linear-gradient(135deg, var(--mint), var(--mint-dark)); color: #fff; font-size: 15px; }
+    .btn-add { margin-top: 14px; width: 100%; padding: 12px; background: linear-gradient(135deg, var(--mint), var(--sky)); color: #fff; }
+    .btn-del { background: var(--rose-soft); color: var(--rose); padding: 7px 12px; font-size: 12px; border-radius: 10px; }
+    .err-box { display: none; margin-top: 8px; padding: 9px 12px; border-radius: 12px; background: var(--rose-soft); color: var(--rose); font-weight: 700; font-size: 13px; }
+    #app-screen { display: none; padding-bottom: 50px; }
+    .nav-bar {
+      position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line); padding: 12px 22px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
     }
-    .brand-box { display: flex; align-items: center; gap: 10px; }
-    .brand-logo { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; border: 2px solid var(--primary); }
-    .tabs { display: flex; flex-wrap: wrap; gap: 6px; background: var(--soft); padding: 5px; border-radius: 12px; }
-    .tab-btn { background: transparent; color: var(--muted); padding: 7px 14px; border-radius: 9px; font-size: 13px; }
-    .tab-btn.active { background: var(--primary); color: #fff; }
-    .logout-btn { background: var(--danger-soft); color: var(--danger); }
-    .container { max-width: 1120px; margin: 22px auto; padding: 0 18px; }
-    .hero-card {
-      background: linear-gradient(125deg, #0f766e, #0d9488 55%, #0284c7); color: #fff;
-      border-radius: 20px; padding: 20px 24px; margin-bottom: 18px;
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 44px; height: 44px; border-radius: 14px; object-fit: cover; border: 2px solid var(--mint); }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; background: var(--soft); padding: 5px; border-radius: 14px; }
+    .pill-btn { background: transparent; color: var(--muted); padding: 8px 14px; border-radius: 10px; font-size: 13px; }
+    .pill-btn.active { background: var(--mint-dark); color: #fff; }
+    .out-btn { background: var(--rose-soft); color: var(--rose); }
+    .wrap { max-width: 1120px; margin: 22px auto; padding: 0 18px; }
+    .welcome-banner {
+      background: linear-gradient(125deg, #065f46 0%, #10b981 65%, #0ea5e9 100%);
+      color: #fff; border-radius: 24px; padding: 22px 26px; margin-bottom: 18px;
       display: grid; grid-template-columns: 1.5fr 0.7fr; align-items: center; gap: 18px; box-shadow: var(--shadow);
     }
-    .hero-img { width: 100%; height: 115px; object-fit: cover; border-radius: 14px; border: 2px solid rgba(255,255,255,0.35); }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px; }
-    .kpi-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; border-right: 4px solid var(--primary); }
-    .kpi-num { font-size: 24px; font-weight: 800; color: var(--primary-dark); margin-top: 4px; }
-    .section-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 22px; margin-bottom: 20px; box-shadow: var(--shadow); }
-    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; background: var(--soft); padding: 16px; border-radius: 14px; border: 1px dashed #cbd5e1; }
-    .avatar-cell { display: flex; align-items: center; gap: 10px; }
-    .avatar-thumb { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; }
-    .badge-count { background: var(--success-soft); color: var(--success); padding: 2px 10px; border-radius: 999px; font-weight: 800; font-size: 12px; }
-    .badge-clinic { background: #e0f2fe; color: #0369a1; padding: 2px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; }
-    .confirm-banner { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--success-soft); color: var(--success); font-weight: 700; display: none; }
-    .table-wrap { overflow-x: auto; margin-top: 14px; border-radius: 12px; border: 1px solid var(--border); }
+    .welcome-banner img { width: 100%; height: 115px; object-fit: cover; border-radius: 16px; border: 2px solid rgba(255,255,255,0.35); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; box-shadow: 0 6px 16px rgba(4,120,87,0.04); }
+    .stat-val { font-size: 24px; font-weight: 800; color: var(--mint-dark); margin-top: 4px; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 22px; margin-bottom: 20px; box-shadow: var(--shadow); }
+    .form-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; background: var(--soft); padding: 16px; border-radius: 18px; border: 1px dashed #a7f3d0; }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin-top: 18px; }
+    .item-card {
+      background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 14px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      box-shadow: 0 6px 18px rgba(15,23,42,0.04);
+    }
+    .item-head { display: flex; align-items: center; gap: 12px; }
+    .item-head img { width: 54px; height: 54px; border-radius: 15px; object-fit: cover; border: 1.5px solid var(--mint-light); }
+    .tag-clinic { display: inline-block; background: #e0f2fe; color: #0369a1; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .tag-count { display: inline-block; background: var(--mint-light); color: var(--mint-dark); padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .appt-ok { display: none; margin-top: 14px; padding: 12px 16px; border-radius: 14px; background: var(--mint-light); color: var(--mint-dark); font-weight: 800; }
+    .tbl-box { overflow-x: auto; margin-top: 14px; border-radius: 16px; border: 1px solid var(--line); }
     table { width: 100%; border-collapse: collapse; background: #fff; }
-    th, td { padding: 11px 13px; text-align: right; border-bottom: 1px solid var(--border); font-size: 14px; }
-    th { background: #f1f5f9; font-weight: 800; }
-    .acc-bar { background: #f0fdfa; border: 1px solid #99f6e4; padding: 12px 16px; border-radius: 12px; font-weight: 800; margin-top: 10px; }
-    @media (max-width: 820px) { .login-shell, .hero-card { grid-template-columns: 1fr; } }
+    th, td { padding: 11px 13px; text-align: right; border-bottom: 1px solid var(--line); font-size: 14px; }
+    th { background: var(--soft); font-weight: 800; color: var(--mint-dark); }
+    .sum-box { background: var(--soft); border: 1px solid var(--mint-light); padding: 14px 16px; border-radius: 14px; font-weight: 800; color: var(--mint-dark); }
+    @media (max-width: 820px) { .login-card, .welcome-banner { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <div id="login-screen">
-    <div class="login-shell">
-      <div class="login-banner">
+    <div class="login-card">
+      <div class="login-side">
         <div>
-          <span style="background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:999px; font-size:12px; font-weight:700;">🏥 نظام إدارة طبية</span>
+          <span style="background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:999px; font-size:12px; font-weight:700;">🌿 رعاية طبية مريحة</span>
           <h1 style="margin:10px 0 6px; font-size:28px;">مشفى الحياة</h1>
-          <p style="margin:0; font-size:14px; opacity:0.95;">إدارة العيادات، الأطباء وعدد مرضاهم، المرضى، المواعيد، والمحاسبة.</p>
+          <p style="margin:0; font-size:14px; opacity:0.95;">إدارة العيادات، الأطباء وعدد مرضاهم، المرضى، المواعيد، والمحاسبة بواجهة نعناعية هادئة.</p>
         </div>
-        <img id="login-hero-img" class="login-visual-img" alt="مشفى الحياة" />
+        <img id="login-img" class="login-img" alt="مشفى الحياة" />
       </div>
-      <div class="login-panel">
+      <div class="login-form">
         <h2 style="margin:0 0 6px;">تسجيل الدخول</h2>
         <p style="margin:0 0 18px; color:var(--muted); font-size:13px;">أدخل بيانات الإدارة للوصول إلى لوحة مشفى الحياة</p>
         <div class="field"><label for="u">اسم المستخدم</label><input id="u" type="text" value="mohammad" /></div>
         <div class="field"><label for="p">كلمة المرور</label><input id="p" type="password" value="0000" /></div>
-        <div id="err" class="error-msg">اسم المستخدم أو كلمة المرور غير صحيحة</div>
-        <button id="btn-login" class="btn btn-primary" type="button" onclick="doLogin()">دخول إلى مشفى الحياة</button>
+        <div id="err" class="err-box">اسم المستخدم أو كلمة المرور غير صحيحة</div>
+        <button id="btn-login" class="btn btn-go" type="button" onclick="doLogin()">دخول إلى مشفى الحياة</button>
       </div>
     </div>
   </div>
   <div id="app-screen">
-    <header class="topbar">
-      <div class="brand-box">
-        <img id="top-logo-img" class="brand-logo" alt="شعار مشفى الحياة" />
-        <div><div style="font-size:18px; font-weight:800; color:var(--primary-dark);">مشفى الحياة</div><div style="font-size:11px; color:var(--muted);">لوحة الإدارة والعيادات</div></div>
+    <header class="nav-bar">
+      <div class="brand">
+        <img id="logo-img" alt="مشفى الحياة" />
+        <div><div style="font-size:18px; font-weight:800; color:var(--mint-dark);">مشفى الحياة</div><div style="font-size:11px; color:var(--muted);">لوحة الإدارة والعيادات</div></div>
       </div>
-      <nav class="tabs">
-        <button class="btn tab-btn active" type="button" onclick="showTab('doctors', this)">👨‍⚕️ الأطباء</button>
-        <button class="btn tab-btn" type="button" onclick="showTab('patients', this)">🧑‍🤝‍🧑 المرضى</button>
-        <button class="btn tab-btn" type="button" onclick="showTab('appointments', this)">📅 المواعيد</button>
-        <button class="btn tab-btn" type="button" onclick="showTab('accounting', this)">💰 المحاسبة</button>
+      <nav class="pills">
+        <button class="btn pill-btn active" type="button" onclick="showTab('doctors', this)">👨‍⚕️ الأطباء</button>
+        <button class="btn pill-btn" type="button" onclick="showTab('patients', this)">🧑‍🤝‍🧑 المرضى</button>
+        <button class="btn pill-btn" type="button" onclick="showTab('appointments', this)">📅 المواعيد</button>
+        <button class="btn pill-btn" type="button" onclick="showTab('accounting', this)">💰 المحاسبة</button>
       </nav>
-      <button class="btn logout-btn" type="button" onclick="doLogout()">خروج</button>
+      <button class="btn out-btn" type="button" onclick="doLogout()">خروج</button>
     </header>
-    <main class="container">
-      <div class="hero-card">
-        <div><h1 style="margin:0 0 6px; font-size:22px;">أهلاً بك في مشفى الحياة</h1><p style="margin:0; font-size:13px; opacity:0.94;">متابعة العيادات والأطباء، عدد مرضى كل طبيب، المواعيد المؤكدة، والحسابات المالية.</p></div>
-        <img id="dash-banner-img" class="hero-img" alt="مشفى الحياة" />
+    <main class="wrap">
+      <div class="welcome-banner">
+        <div><h1 style="margin:0 0 6px; font-size:22px;">أهلاً بك في مشفى الحياة</h1><p style="margin:0; font-size:13px; opacity:0.95;">بطاقات واضحة للأطباء والمرضى، عدّاد مرضى كل طبيب، حجز مواعيد سريع، وحسابات دقيقة.</p></div>
+        <img id="hero-img" alt="مشفى الحياة" />
       </div>
-      <div class="kpi-grid">
-        <div class="kpi-box"><div style="font-size:12px; color:var(--muted); font-weight:700;">عدد الأطباء</div><div id="kpi-docs" class="kpi-num">0</div></div>
-        <div class="kpi-box" style="border-right-color:#0284c7;"><div style="font-size:12px; color:var(--muted); font-weight:700;">عدد المرضى</div><div id="kpi-pats" class="kpi-num" style="color:#0284c7;">0</div></div>
-        <div class="kpi-box" style="border-right-color:#7c3aed;"><div style="font-size:12px; color:var(--muted); font-weight:700;">المواعيد المحجوزة</div><div id="kpi-appts" class="kpi-num" style="color:#7c3aed;">0</div></div>
-        <div class="kpi-box" style="border-right-color:#15803d;"><div style="font-size:12px; color:var(--muted); font-weight:700;">صافي الأرباح</div><div id="kpi-profit" class="kpi-num" style="color:#15803d;">0$</div></div>
+      <div class="stats">
+        <div class="stat"><div style="font-size:12px; color:var(--muted); font-weight:700;">عدد الأطباء</div><div id="kpi-docs" class="stat-val">0</div></div>
+        <div class="stat"><div style="font-size:12px; color:var(--muted); font-weight:700;">عدد المرضى</div><div id="kpi-pats" class="stat-val" style="color:var(--sky);">0</div></div>
+        <div class="stat"><div style="font-size:12px; color:var(--muted); font-weight:700;">المواعيد المحجوزة</div><div id="kpi-appts" class="stat-val" style="color:#7c3aed;">0</div></div>
+        <div class="stat"><div style="font-size:12px; color:var(--muted); font-weight:700;">صافي الأرباح</div><div id="kpi-profit" class="stat-val">0$</div></div>
       </div>
-      <section id="sec-doctors" class="section-card">
+      <section id="sec-doctors" class="panel">
         <h2 style="margin:0 0 14px;">👨‍⚕️ الأطباء والعيادات</h2>
-        <div class="form-row">
+        <div class="form-box">
           <div><label for="d-name">اسم الطبيب</label><input id="d-name" type="text" placeholder="د. سامر الخطيب" /></div>
           <div><label for="d-clinic">العيادة</label><input id="d-clinic" type="text" value="عيادة العظمية" /></div>
           <div><label for="d-sal">الراتب ($)</label><input id="d-sal" type="number" value="2500" /></div>
           <div><label for="d-fee">المعاينة ($)</label><input id="d-fee" type="number" value="50" /></div>
         </div>
         <button class="btn btn-add" type="button" onclick="addDoctor()">+ إضافة طبيب</button>
-        <div class="table-wrap"><table><thead><tr><th>الطبيب</th><th>العيادة</th><th>عدد المرضى</th><th>الراتب</th><th>المعاينة</th><th>حذف</th></tr></thead><tbody id="t-doctors"></tbody></table></div>
+        <div id="cards-doctors" class="cards-grid"></div>
       </section>
-      <section id="sec-patients" class="section-card" style="display:none;">
+      <section id="sec-patients" class="panel" style="display:none;">
         <h2 style="margin:0 0 14px;">🧑‍🤝‍🧑 المرضى</h2>
-        <div class="form-row">
+        <div class="form-box">
           <div><label for="p-name">اسم المريض</label><input id="p-name" type="text" placeholder="ليلى منصور" /></div>
           <div><label for="p-age">العمر</label><input id="p-age" type="number" value="30" /></div>
           <div><label for="p-doc">الطبيب</label><select id="p-doc"></select></div>
         </div>
         <button class="btn btn-add" type="button" onclick="addPatient()">+ إضافة مريض</button>
-        <div class="table-wrap"><table><thead><tr><th>المريض</th><th>العمر</th><th>الطبيب</th><th>حذف</th></tr></thead><tbody id="t-patients"></tbody></table></div>
+        <div id="cards-patients" class="cards-grid"></div>
       </section>
-      <section id="sec-appointments" class="section-card" style="display:none;">
+      <section id="sec-appointments" class="panel" style="display:none;">
         <h2 style="margin:0 0 14px;">📅 حجز المواعيد</h2>
-        <div class="form-row">
+        <div class="form-box">
           <div><label for="a-pat">المريض</label><select id="a-pat"></select></div>
           <div><label for="a-doc">الطبيب</label><select id="a-doc"></select></div>
           <div><label for="a-date">التاريخ</label><input id="a-date" type="date" /></div>
           <div><label for="a-time">الوقت</label><input id="a-time" type="time" value="10:00" /></div>
         </div>
         <button class="btn btn-add" type="button" onclick="addAppt()">✓ تأكيد حجز الموعد</button>
-        <div id="a-msg" class="confirm-banner"></div>
-        <div class="table-wrap"><table><thead><tr><th>المريض</th><th>الطبيب</th><th>التاريخ والوقت</th><th>حذف</th></tr></thead><tbody id="t-appts"></tbody></table></div>
+        <div id="a-msg" class="appt-ok"></div>
+        <div class="tbl-box"><table><thead><tr><th>المريض</th><th>الطبيب</th><th>التاريخ والوقت</th><th>حذف</th></tr></thead><tbody id="t-appts"></tbody></table></div>
       </section>
-      <section id="sec-accounting" class="section-card" style="display:none;">
+      <section id="sec-accounting" class="panel" style="display:none;">
         <h2 style="margin:0 0 14px;">💰 المحاسبة والأرباح والرواتب</h2>
-        <div id="acc-summary" class="acc-bar"></div>
-        <div class="table-wrap"><table><thead><tr><th>الطبيب</th><th>المرضى</th><th>إجمالي المعاينات</th><th>الراتب</th><th>الصافي</th></tr></thead><tbody id="t-acc"></tbody></table></div>
+        <div id="acc-summary" class="sum-box"></div>
+        <div class="tbl-box"><table><thead><tr><th>الطبيب</th><th>المرضى</th><th>إجمالي المعاينات</th><th>الراتب</th><th>الصافي</th></tr></thead><tbody id="t-acc"></tbody></table></div>
       </section>
     </main>
   </div>
+  <script>
+    function makeImg(c1, c2, icon, label) {
+      var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='360' height='200' viewBox='0 0 360 200'>" +
+        "<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>" +
+        "<stop offset='0%' stop-color='" + c1 + "'/><stop offset='100%' stop-color='" + c2 + "'/></linearGradient></defs>" +
+        "<rect width='360' height='200' rx='18' fill='url(#g)'/>" +
+        "<circle cx='180' cy='76' r='36' fill='rgba(255,255,255,0.22)'/>" +
+        "<text x='180' y='90' text-anchor='middle' font-size='38'>" + icon + "</text>" +
+        "<text x='180' y='152' text-anchor='middle' fill='#fff' font-family='Tahoma,Arial,sans-serif' font-size='20' font-weight='bold'>" + label + "</text>" +
+        "</svg>";
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    var IMG_HOSP = makeImg("#065f46", "#10b981", "🌿", "مشفى الحياة");
+    var IMG_LOGO = makeImg("#047857", "#10b981", "+", "حياة");
+    var IMG_DOC  = makeImg("#047857", "#0ea5e9", "👨‍⚕️", "طبيب");
+    var IMG_PAT  = makeImg("#0ea5e9", "#10b981", "🧑‍🤝‍🧑", "مريض");
+
+    document.getElementById("login-img").src = IMG_HOSP;
+    document.getElementById("logo-img").src = IMG_LOGO;
+    document.getElementById("hero-img").src = IMG_HOSP;
+
+    var db = {
+      doctors: [
+        { id: "d1", name: "د. سامر الخطيب", clinic: "عيادة العظمية", sal: 2500, fee: 50 },
+        { id: "d2", name: "د. ريم الحسن", clinic: "عيادة القلبية", sal: 2800, fee: 60 }
+      ],
+      patients: [
+        { id: "p1", name: "ليلى منصور", age: 32, docId: "d1" }
+      ],
+      appts: [],
+      lastMsg: ""
+    };
+
+    function doLogin() {
+      var u = document.getElementById("u").value.trim();
+      var p = document.getElementById("p").value.trim();
+      if ((u === "mohammad" && p === "0000") || (u === "admin" && p === "1234")) {
+        document.getElementById("err").style.display = "none";
+        document.getElementById("login-screen").style.display = "none";
+        document.getElementById("app-screen").style.display = "block";
+        if (!document.getElementById("a-date").value) {
+          document.getElementById("a-date").value = new Date().toISOString().slice(0, 10);
+        }
+        render();
+      } else {
+        document.getElementById("err").style.display = "block";
+      }
+    }
+
+    function doLogout() {
+      document.getElementById("app-screen").style.display = "none";
+      document.getElementById("login-screen").style.display = "flex";
+    }
+
+    function showTab(name, btn) {
+      ["doctors", "patients", "appointments", "accounting"].forEach(function (t) {
+        document.getElementById("sec-" + t).style.display = (t === name) ? "block" : "none";
+      });
+      var btns = document.querySelectorAll(".pill-btn");
+      for (var i = 0; i < btns.length; i++) btns[i].classList.remove("active");
+      if (btn) btn.classList.add("active");
+    }
+
+    function countPat(docId) {
+      return db.patients.filter(function (x) { return x.docId === docId; }).length;
+    }
+
+    function getDoc(id) {
+      for (var i = 0; i < db.doctors.length; i++) if (db.doctors[i].id === id) return db.doctors[i];
+      return null;
+    }
+
+    function getPat(id) {
+      for (var i = 0; i < db.patients.length; i++) if (db.patients[i].id === id) return db.patients[i];
+      return null;
+    }
+
+    function addDoctor() {
+      var name = document.getElementById("d-name").value.trim();
+      var clinic = document.getElementById("d-clinic").value.trim() || "عيادة عامة";
+      var sal = Number(document.getElementById("d-sal").value || 0);
+      var fee = Number(document.getElementById("d-fee").value || 0);
+      if (!name) return;
+      db.doctors.push({ id: "d" + Date.now(), name: name, clinic: clinic, sal: sal, fee: fee });
+      document.getElementById("d-name").value = "";
+      render();
+    }
+
+    function delDoctor(id) {
+      db.doctors = db.doctors.filter(function (x) { return x.id !== id; });
+      render();
+    }
+
+    function addPatient() {
+      var name = document.getElementById("p-name").value.trim();
+      var age = Number(document.getElementById("p-age").value || 0);
+      var docId = document.getElementById("p-doc").value;
+      if (!name || !docId) return;
+      db.patients.push({ id: "p" + Date.now(), name: name, age: age, docId: docId });
+      document.getElementById("p-name").value = "";
+      render();
+    }
+
+    function delPatient(id) {
+      db.patients = db.patients.filter(function (x) { return x.id !== id; });
+      render();
+    }
+
+    function addAppt() {
+      var patId = document.getElementById("a-pat").value;
+      var docId = document.getElementById("a-doc").value;
+      var date = document.getElementById("a-date").value;
+      var time = document.getElementById("a-time").value;
+      if (!patId || !docId || !date || !time) return;
+      var pat = getPat(patId);
+      var doc = getDoc(docId);
+      db.appts.unshift({ id: "a" + Date.now(), patId: patId, docId: docId, date: date, time: time });
+      db.lastMsg = "✅ تم تأكيد موعد (" + (pat ? pat.name : "") + ") مع (" + (doc ? doc.name : "") + ") يوم " + date + " الساعة " + time;
+      render();
+    }
+
+    function delAppt(id) {
+      db.appts = db.appts.filter(function (x) { return x.id !== id; });
+      render();
+    }
+
+    function render() {
+      var cd = document.getElementById("cards-doctors");
+      cd.innerHTML = db.doctors.map(function (d) {
+        return "<div class='item-card'>" +
+          "<div class='item-head'><img src='" + IMG_DOC + "' alt='طبيب'/><div><div style='font-weight:800;font-size:15px;'>" + d.name + "</div><span class='tag-clinic'>" + d.clinic + "</span></div></div>" +
+          "<div style='font-size:13px;color:#475569;'>الراتب: <strong>" + d.sal + "$</strong> | المعاينة: <strong>" + d.fee + "$</strong></div>" +
+          "<div style='display:flex;align-items:center;justify-content:space-between;gap:8px;'><span class='tag-count'>المرضى: " + countPat(d.id) + "</span><button class='btn btn-del' type='button' onclick='delDoctor(\"" + d.id + "\")'>حذف</button></div>" +
+          "</div>";
+      }).join("");
+
+      var opts = db.doctors.map(function (d) {
+        return "<option value='" + d.id + "'>" + d.name + " (" + d.clinic + ")</option>";
+      }).join("");
+      document.getElementById("p-doc").innerHTML = opts;
+      document.getElementById("a-doc").innerHTML = opts;
+
+      var cp = document.getElementById("cards-patients");
+      cp.innerHTML = db.patients.map(function (p) {
+        var d = getDoc(p.docId);
+        return "<div class='item-card'>" +
+          "<div class='item-head'><img src='" + IMG_PAT + "' alt='مريض'/><div><div style='font-weight:800;font-size:15px;'>" + p.name + "</div><div style='font-size:12px;color:#64748b;'>العمر: " + p.age + " سنة</div></div></div>" +
+          "<div style='font-size:13px;color:#334155;'>الطبيب: <strong>" + (d ? d.name : "-") + "</strong></div>" +
+          "<div style='text-align:left;'><button class='btn btn-del' type='button' onclick='delPatient(\"" + p.id + "\")'>حذف</button></div>" +
+          "</div>";
+      }).join("");
+
+      document.getElementById("a-pat").innerHTML = db.patients.map(function (p) {
+        return "<option value='" + p.id + "'>" + p.name + "</option>";
+      }).join("");
+
+      var msgBox = document.getElementById("a-msg");
+      msgBox.textContent = db.lastMsg;
+      msgBox.style.display = db.lastMsg ? "block" : "none";
+
+      var ta = document.getElementById("t-appts");
+      ta.innerHTML = db.appts.map(function (a) {
+        var p = getPat(a.patId);
+        var d = getDoc(a.docId);
+        return "<tr><td><strong>" + (p ? p.name : "-") + "</strong></td><td>" + (d ? d.name : "-") + "</td><td>" + a.date + " | " + a.time + "</td><td><button class='btn btn-del' type='button' onclick='delAppt(\"" + a.id + "\")'>حذف</button></td></tr>";
+      }).join("");
+
+      var sumFee = 0, sumSal = 0;
+      var tacc = document.getElementById("t-acc");
+      tacc.innerHTML = db.doctors.map(function (d) {
+        var c = countPat(d.id);
+        var tot = c * d.fee;
+        var net = tot - d.sal;
+        sumFee += tot;
+        sumSal += d.sal;
+        var netCol = net >= 0 ? "#047857" : "#e11d48";
+        return "<tr><td><strong>" + d.name + "</strong></td><td>" + c + "</td><td>" + tot + "$</td><td>" + d.sal + "$</td><td style='font-weight:800;color:" + netCol + ";'>" + net + "$</td></tr>";
+      }).join("");
+
+      var netAll = sumFee - sumSal;
+      document.getElementById("acc-summary").textContent =
+        "إجمالي المعاينات: " + sumFee + "$  |  إجمالي الرواتب: " + sumSal + "$  |  صافي أرباح المشفى: " + netAll + "$";
+
+      document.getElementById("kpi-docs").textContent = db.doctors.length;
+      document.getElementById("kpi-pats").textContent = db.patients.length;
+      document.getElementById("kpi-appts").textContent = db.appts.length;
+      document.getElementById("kpi-profit").textContent = netAll + "$";
+    }
+  </script>
+</body>
+</html>
