@@ -3,1167 +3,261 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مشفى الحياة | نظام الإدارة المتكامل</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <title>مشفى الحياة</title>
   <style>
-    :root {
-      --bg: #f1f6f9;
-      --surface: #ffffff;
-      --primary: #0d9488;
-      --primary-dark: #0f766e;
-      --accent: #0284c7;
-      --text: #0f172a;
-      --muted: #64748b;
-      --danger: #e11d48;
-      --success: #16a34a;
-      --border: #e2e8f0;
-      --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
-      --radius: 18px;
-    }
-
-    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
-
-    body {
-      margin: 0;
-      background: linear-gradient(135deg, #e6f4f1 0%, #f8fafc 55%, #e0f2fe 100%);
-      color: var(--text);
-      min-height: 100vh;
-    }
-
-    #login-screen {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-
-    .login-card {
-      width: 100%;
-      max-width: 960px;
-      background: var(--surface);
-      border-radius: 26px;
-      overflow: hidden;
-      display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      box-shadow: 0 24px 60px rgba(13, 148, 136, 0.16);
-      border: 1px solid rgba(255,255,255,0.8);
-    }
-
-    .login-visual {
-      position: relative;
-      min-height: 460px;
-      background: #0f766e;
-      color: #fff;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding: 36px;
-    }
-
-    .login-visual img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0.45;
-    }
-
-    .login-visual-content {
-      position: relative;
-      z-index: 2;
-      background: linear-gradient(to top, rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.2));
-      margin: -36px;
-      padding: 36px;
-    }
-
-    .login-form-box {
-      padding: 42px 36px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .brand-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: #ccfbf1;
-      color: var(--primary-dark);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 13px;
-      width: fit-content;
-      margin-bottom: 12px;
-    }
-
-    .form-group { margin-bottom: 16px; }
-    label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
-    input, select {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      font-size: 14px;
-      background: #f8fafc;
-      transition: 0.2s;
-    }
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--primary);
-      background: #fff;
-      box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.12);
-    }
-
-    .btn {
-      border: none;
-      border-radius: 12px;
-      padding: 11px 18px;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      transition: 0.2s transform, 0.2s background;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-    .btn:hover { transform: translateY(-1px); }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-accent { background: var(--accent); color: #fff; }
-    .btn-danger { background: #ffe4e6; color: var(--danger); }
-    .btn-outline { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); }
-
-    #app-screen { display: none; padding-bottom: 50px; }
-
-    .topbar {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      padding: 14px 28px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .hospital-header {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .hospital-logo-img {
-      width: 56px;
-      height: 56px;
-      border-radius: 16px;
-      object-fit: cover;
-      border: 2px solid var(--primary);
-    }
-
-    .nav-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .nav-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      padding: 9px 16px;
-      border-radius: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .nav-btn.active {
-      background: var(--primary);
-      color: #fff;
-      box-shadow: 0 6px 16px rgba(13, 148, 136, 0.25);
-    }
-
-    .container {
-      max-width: 1240px;
-      margin: 26px auto;
-      padding: 0 22px;
-    }
-
-    .hero-banner {
-      background: linear-gradient(120deg, #0f766e, #0284c7);
-      color: #fff;
-      border-radius: 24px;
-      padding: 28px;
-      display: grid;
-      grid-template-columns: 1.4fr 0.8fr;
-      gap: 24px;
-      align-items: center;
-      box-shadow: var(--shadow);
-      margin-bottom: 24px;
-    }
-
-    .hero-banner img {
-      width: 100%;
-      height: 200px;
-      object-fit: cover;
-      border-radius: 18px;
-      border: 3px solid rgba(255,255,255,0.35);
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .stat-card {
-      background: var(--surface);
-      padding: 20px;
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-    }
-    .stat-val { font-size: 26px; font-weight: 800; color: var(--primary-dark); margin-top: 6px; }
-
-    .section-card {
-      background: var(--surface);
-      border-radius: 22px;
-      padding: 24px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-      margin-bottom: 24px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 18px;
-    }
-
-    .profile-card {
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      overflow: hidden;
-      background: #fff;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
-      display: flex;
-      flex-direction: column;
-    }
-
-    .profile-card img {
-      width: 100%;
-      height: 185px;
-      object-fit: cover;
-    }
-
-    .profile-body {
-      padding: 16px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .pill {
-      display: inline-block;
-      background: #e0f2fe;
-      color: #0369a1;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .count-badge {
-      background: #dcfce7;
-      color: #15803d;
-      padding: 5px 12px;
-      border-radius: 10px;
-      font-weight: 800;
-      font-size: 13px;
-      margin: 10px 0;
-      display: inline-block;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 14px;
-      background: #f8fafc;
-      padding: 18px;
-      border-radius: 16px;
-      border: 1px dashed #cbd5e1;
-      margin-bottom: 20px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 12px;
-    }
-    th, td {
-      padding: 12px;
-      text-align: right;
-      border-bottom: 1px solid var(--border);
-      font-size: 14px;
-    }
-    th { background: #f8fafc; font-weight: 800; }
-
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 24px;
-      background: #0f172a;
-      color: #fff;
-      padding: 14px 20px;
-      border-radius: 14px;
-      font-weight: 700;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.22);
-      z-index: 100;
-      display: none;
-    }
-
-    @media (max-width: 820px) {
-      .login-card, .hero-banner { grid-template-columns: 1fr; }
-    }
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #0f172a; }
+    #login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .box { width: 100%; max-width: 420px; background: #fff; padding: 28px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
+    h1, h2 { margin-top: 0; color: #0f766e; }
+    label { display: block; margin: 12px 0 6px; font-weight: bold; }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+    button { margin-top: 16px; width: 100%; padding: 12px; border: none; border-radius: 8px; background: #0d9488; color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; }
+    button:hover { background: #0f766e; }
+    #app-screen { display: none; max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+    .topbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; background: #fff; padding: 14px 18px; border-radius: 12px; margin-bottom: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn { width: auto; margin-top: 0; padding: 8px 14px; background: #e2e8f0; color: #0f172a; font-size: 13px; }
+    .tab-btn.active { background: #0d9488; color: #fff; }
+    .logout-btn { width: auto; margin-top: 0; padding: 8px 14px; background: #e11d48; font-size: 13px; }
+    .card { background: #fff; padding: 20px; border-radius: 12px; margin-bottom: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 10px; text-align: right; font-size: 14px; }
+    .del-btn { width: auto; margin-top: 0; padding: 6px 10px; background: #e11d48; font-size: 12px; }
+    .error { color: #e11d48; font-size: 13px; font-weight: bold; margin-top: 8px; display: none; }
   </style>
 </head>
 <body>
 
-  <section id="login-screen">
-    <div class="login-card">
-      <div class="login-visual">
-        <img
-          src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1000&q=80"
-          alt="مشفى الحياة"
-          onerror="this.src='https://placehold.co/800x600/0f766e/ffffff?text=Al-Hayat+Hospital'"
-        />
-        <div class="login-visual-content">
-          <div class="brand-badge">🏥 رعاية طبية متكاملة</div>
-          <h1 style="margin:0 0 8px; font-size:32px;">مشفى الحياة</h1>
-          <p style="margin:0; opacity:0.9; line-height:1.7;">
-            منصة إدارة العيادات، الأطباء، المرضى، حجز المواعيد الفوري، والحسابات الطبية بتصميم عصري متكامل.
-          </p>
-        </div>
-      </div>
-
-      <div class="login-form-box">
-        <h2 style="margin:0 0 6px;">تسجيل الدخول</h2>
-        <p style="color:var(--muted); margin:0 0 22px; font-size:14px;">
-          أدخل بيانات الإدارة للوصول إلى لوحة مشفى الحياة (الافتراضي: mohammad / 0000)
-        </p>
-
-        <div class="form-group">
-          <label for="login-user">اسم المستخدم</label>
-          <input id="login-user" type="text" value="mohammad" placeholder="أدخل اسم المستخدم" />
-        </div>
-
-        <div class="form-group">
-          <label for="login-pass">كلمة المرور</label>
-          <input id="login-pass" type="password" value="0000" placeholder="أدخل كلمة المرور" />
-        </div>
-
-        <p id="login-error" style="color:var(--danger); font-weight:700; font-size:13px; display:none;"></p>
-
-        <button id="login-btn" type="button" class="btn btn-primary" style="width:100%; padding:13px; font-size:15px;">
-          دخول إلى مشفى الحياة
-        </button>
-      </div>
+  <div id="login-screen">
+    <div class="box">
+      <h1>مشفى الحياة</h1>
+      <p>تسجيل الدخول إلى لوحة الإدارة</p>
+      <label for="u">اسم المستخدم</label>
+      <input id="u" type="text" value="mohammad" />
+      <label for="p">كلمة المرور</label>
+      <input id="p" type="password" value="0000" />
+      <div id="err" class="error">بيانات الدخول غير صحيحة</div>
+      <button id="btn-login" type="button" onclick="doLogin()">دخول إلى مشفى الحياة</button>
     </div>
-  </section>
+  </div>
 
-  <section id="app-screen">
-    <header class="topbar">
-      <div class="hospital-header">
-        <img
-          class="hospital-logo-img"
-          src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=300&q=80"
-          alt="شعار مشفى الحياة"
-          onerror="this.src='https://placehold.co/120x120/0d9488/ffffff?text=Hayat'"
-        />
-        <div>
-          <div style="font-size:20px; font-weight:800; color:var(--primary-dark);">مشفى الحياة</div>
-          <div style="font-size:12px; color:var(--muted);">مرحباً بك في بوابة الإدارة والعيادات</div>
-        </div>
+  <div id="app-screen">
+    <div class="topbar">
+      <strong>مشفى الحياة — لوحة التحكم</strong>
+      <div class="tabs">
+        <button class="tab-btn active" type="button" onclick="showTab('doctors', this)">الأطباء</button>
+        <button class="tab-btn" type="button" onclick="showTab('patients', this)">المرضى</button>
+        <button class="tab-btn" type="button" onclick="showTab('appointments', this)">المواعيد</button>
+        <button class="tab-btn" type="button" onclick="showTab('accounting', this)">المحاسبة</button>
       </div>
-
-      <nav class="nav-tabs">
-        <button class="nav-btn active" type="button" data-tab="doctors">👨‍⚕️ العيادات والأطباء</button>
-        <button class="nav-btn" type="button" data-tab="patients">🧑‍🤝‍🧑 المرضى</button>
-        <button class="nav-btn" type="button" data-tab="appointments">📅 حجز المواعيد</button>
-        <button class="nav-btn" type="button" data-tab="accounting">💰 المحاسبة والأرباح</button>
-      </nav>
-
-      <button id="logout-btn" type="button" class="btn btn-danger">تسجيل خروج</button>
-    </header>
-
-    <div class="container">
-      <div class="hero-banner">
-        <div>
-          <span class="pill" style="background:rgba(255,255,255,0.2); color:#fff;">✨ نظام مشفى الحياة الذكي</span>
-          <h1 style="margin:6px 0 10px; font-size:28px;">أهلاً بك في مشفى الحياة</h1>
-          <p style="margin:0; opacity:0.92; line-height:1.7;">
-            إدارة شاملة للعيادات والاختصاصات الطبية، متابعة عدد مرضى كل طبيب بدقة، حجز المواعيد مع عرض توقيت الموعد مباشرة، وتقارير مالية واضحة للأرباح والرواتب والمعاينات.
-          </p>
-        </div>
-        <img
-          src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=800&q=80"
-          alt="واجهة مشفى الحياة"
-          onerror="this.src='https://placehold.co/600x300/0f766e/ffffff?text=Al-Hayat+Hospital'"
-        />
-      </div>
-
-      <div id="kpi-row" class="stats-grid"></div>
-
-      <div id="tab-doctors" class="section-card">
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
-          <div>
-            <h2 style="margin:0;">العيادات والأطباء والاختصاصات</h2>
-            <p style="margin:4px 0 0; color:var(--muted); font-size:14px;">
-              إضافة، تعديل، وحذف الأطباء، مع عرض عدد المرضى الخاص بكل دكتور
-            </p>
-          </div>
-          <select id="clinic-filter" style="max-width:240px;">
-            <option value="ALL">كل العيادات والاختصاصات</option>
-          </select>
-        </div>
-
-        <div class="form-grid">
-          <input type="hidden" id="doc-edit-id" />
-          <div>
-            <label for="doc-name">اسم الدكتور</label>
-            <input id="doc-name" type="text" placeholder="مثال: د. سامر الخطيب" />
-          </div>
-          <div>
-            <label for="doc-specialty">الاختصاص / العيادة</label>
-            <select id="doc-specialty">
-              <option value="عيادة العظمية">عيادة العظمية</option>
-              <option value="عيادة القلبية">عيادة القلبية</option>
-              <option value="عيادة الأطفال">عيادة الأطفال</option>
-              <option value="عيادة الجلدية">عيادة الجلدية</option>
-              <option value="عيادة الباطنية">عيادة الباطنية</option>
-            </select>
-          </div>
-          <div>
-            <label for="doc-salary">الراتب الشهري ($)</label>
-            <input id="doc-salary" type="number" placeholder="2500" />
-          </div>
-          <div>
-            <label for="doc-fee">أجرة المعاينة ($)</label>
-            <input id="doc-fee" type="number" placeholder="50" />
-          </div>
-          <div>
-            <label for="doc-photo">رابط صورة الدكتور (اختياري)</label>
-            <input id="doc-photo" type="text" placeholder="https://..." />
-          </div>
-          <div style="display:flex; align-items:flex-end; gap:8px;">
-            <button id="save-doc-btn" type="button" class="btn btn-primary" style="flex:1;">إضافة دكتور</button>
-            <button id="cancel-doc-btn" type="button" class="btn btn-outline" style="display:none;">إلغاء</button>
-          </div>
-        </div>
-
-        <div id="doctors-grid" class="grid-3"></div>
-      </div>
-
-      <div id="tab-patients" class="section-card" style="display:none;">
-        <h2 style="margin:0 0 6px;">إدارة المرضى</h2>
-        <p style="margin:0 0 16px; color:var(--muted); font-size:14px;">
-          تسجيل مريض جديد، تعديل بياناته، أو حذفه — ويتم تحديث عدّاد مرضى الطبيب تلقائياً
-        </p>
-
-        <div class="form-grid">
-          <input type="hidden" id="pat-edit-id" />
-          <div>
-            <label for="pat-name">اسم المريض</label>
-            <input id="pat-name" type="text" placeholder="مثال: ليلى منصور" />
-          </div>
-          <div>
-            <label for="pat-age">العمر</label>
-            <input id="pat-age" type="number" placeholder="32" />
-          </div>
-          <div>
-            <label for="pat-doctor">الدكتور المتابع</label>
-            <select id="pat-doctor"></select>
-          </div>
-          <div>
-            <label for="pat-condition">الحالة / الشكوى</label>
-            <input id="pat-condition" type="text" placeholder="مثال: ألم في الركبة" />
-          </div>
-          <div>
-            <label for="pat-photo">رابط صورة المريض (اختياري)</label>
-            <input id="pat-photo" type="text" placeholder="https://..." />
-          </div>
-          <div style="display:flex; align-items:flex-end; gap:8px;">
-            <button id="save-pat-btn" type="button" class="btn btn-primary" style="flex:1;">تسجيل مريض</button>
-            <button id="cancel-pat-btn" type="button" class="btn btn-outline" style="display:none;">إلغاء</button>
-          </div>
-        </div>
-
-        <div id="patients-grid" class="grid-3"></div>
-      </div>
-
-      <div id="tab-appointments" class="section-card" style="display:none;">
-        <h2 style="margin:0 0 6px;">حجز موعد طبي</h2>
-        <p style="margin:0 0 16px; color:var(--muted); font-size:14px;">
-          اختر المريض والدكتور والتاريخ والوقت، وسيظهر موعد الحجز المؤكد مباشرة أسفل النموذج وفي الجدول
-        </p>
-
-        <div class="form-grid">
-          <div>
-            <label for="appt-patient">المريض</label>
-            <select id="appt-patient"></select>
-          </div>
-          <div>
-            <label for="appt-doctor">الدكتور</label>
-            <select id="appt-doctor"></select>
-          </div>
-          <div>
-            <label for="appt-date">تاريخ الموعد</label>
-            <input id="appt-date" type="date" />
-          </div>
-          <div>
-            <label for="appt-time">وقت الموعد</label>
-            <input id="appt-time" type="time" value="10:30" />
-          </div>
-          <div style="display:flex; align-items:flex-end;">
-            <button id="book-appt-btn" type="button" class="btn btn-accent" style="width:100%;">تأكيد حجز الموعد</button>
-          </div>
-        </div>
-
-        <div id="latest-appointment-box" style="display:none; background:#ecfdf5; border:1.5px solid #34d399; color:#065f46; padding:16px; border-radius:16px; margin-bottom:18px; font-weight:700;"></div>
-
-        <table>
-          <thead>
-            <tr>
-              <th>المريض</th>
-              <th>الدكتور والاختصاص</th>
-              <th>موعد الحجز</th>
-              <th>أجرة المعاينة</th>
-              <th>إجراء</th>
-            </tr>
-          </thead>
-          <tbody id="appointments-tbody"></tbody>
-        </table>
-      </div>
-
-      <div id="tab-accounting" class="section-card" style="display:none;">
-        <h2 style="margin:0 0 6px;">قسم المحاسبة والأرباح والرواتب</h2>
-        <p style="margin:0 0 18px; color:var(--muted); font-size:14px;">
-          تفصيل معاينات كل دكتور لمرضاه، راتب كل دكتور، وإجمالي أرباح المشفى بعد خصم الرواتب
-        </p>
-
-        <div id="accounting-kpis" class="stats-grid"></div>
-
-        <h3>معاينة كل دكتور لمرضاه ورواتبهم</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>الدكتور</th>
-              <th>الاختصاص</th>
-              <th>عدد مرضاه</th>
-              <th>أجرة المعاينة للواحد</th>
-              <th>إجمالي المعاينات</th>
-              <th>الراتب الشهري</th>
-              <th>صافي مساهمة العيادة</th>
-            </tr>
-          </thead>
-          <tbody id="accounting-tbody"></tbody>
-        </table>
-      </div>
+      <button class="logout-btn" type="button" onclick="doLogout()">خروج</button>
     </div>
-  </section>
 
-  <div id="toast" class="toast"></div>
+    <div id="sec-doctors" class="card">
+      <h2>الأطباء والعيادات</h2>
+      <div class="row">
+        <div><label>اسم الطبيب</label><input id="d-name" type="text" placeholder="د. سامر الخطيب" /></div>
+        <div><label>العيادة</label><input id="d-clinic" type="text" value="عيادة العظمية" /></div>
+        <div><label>الراتب ($)</label><input id="d-sal" type="number" value="2500" /></div>
+        <div><label>المعاينة ($)</label><input id="d-fee" type="number" value="50" /></div>
+      </div>
+      <button type="button" onclick="addDoctor()">إضافة طبيب</button>
+      <table>
+        <thead><tr><th>الطبيب</th><th>العيادة</th><th>عدد المرضى</th><th>الراتب</th><th>المعاينة</th><th>حذف</th></tr></thead>
+        <tbody id="t-doctors"></tbody>
+      </table>
+    </div>
+
+    <div id="sec-patients" class="card" style="display:none;">
+      <h2>المرضى</h2>
+      <div class="row">
+        <div><label>اسم المريض</label><input id="p-name" type="text" placeholder="ليلى منصور" /></div>
+        <div><label>العمر</label><input id="p-age" type="number" value="30" /></div>
+        <div><label>الطبيب</label><select id="p-doc"></select></div>
+      </div>
+      <button type="button" onclick="addPatient()">إضافة مريض</button>
+      <table>
+        <thead><tr><th>المريض</th><th>العمر</th><th>الطبيب</th><th>حذف</th></tr></thead>
+        <tbody id="t-patients"></tbody>
+      </table>
+    </div>
+
+    <div id="sec-appointments" class="card" style="display:none;">
+      <h2>حجز المواعيد</h2>
+      <div class="row">
+        <div><label>المريض</label><select id="a-pat"></select></div>
+        <div><label>الطبيب</label><select id="a-doc"></select></div>
+        <div><label>التاريخ</label><input id="a-date" type="date" /></div>
+        <div><label>الوقت</label><input id="a-time" type="time" value="10:00" /></div>
+      </div>
+      <button type="button" onclick="addAppt()">تأكيد الموعد</button>
+      <div id="a-msg" style="margin-top:12px; font-weight:bold; color:#15803d;"></div>
+      <table>
+        <thead><tr><th>المريض</th><th>الطبيب</th><th>التاريخ والوقت</th><th>حذف</th></tr></thead>
+        <tbody id="t-appts"></tbody>
+      </table>
+    </div>
+
+    <div id="sec-accounting" class="card" style="display:none;">
+      <h2>المحاسبة والأرباح</h2>
+      <div id="acc-summary" style="font-weight:bold; margin-bottom:12px;"></div>
+      <table>
+        <thead><tr><th>الطبيب</th><th>المرضى</th><th>إجمالي المعاينات</th><th>الراتب</th><th>الصافي</th></tr></thead>
+        <tbody id="t-acc"></tbody>
+      </table>
+    </div>
+  </div>
+
   <script>
-    (function () {
-      const STORAGE_KEY = "al_hayat_hospital_state_v1";
-      const AUTH_USERS = [
-        { user: "mohammad", pass: "0000" },
-        { user: "admin", pass: "1234" }
-      ];
+    var db = {
+      doctors: [
+        { id: "d1", name: "د. سامر الخطيب", clinic: "عيادة العظمية", sal: 2500, fee: 50 },
+        { id: "d2", name: "د. ريم الحسن", clinic: "عيادة القلبية", sal: 2800, fee: 60 }
+      ],
+      patients: [
+        { id: "p1", name: "ليلى منصور", age: 32, docId: "d1" }
+      ],
+      appts: [],
+      lastMsg: ""
+    };
 
-      const DEFAULT_DOCTORS = [
-        {
-          id: "d1",
-          name: "د. سامر الخطيب",
-          specialty: "عيادة العظمية",
-          salary: 2500,
-          fee: 50,
-          photo: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=600&q=80"
-        },
-        {
-          id: "d2",
-          name: "د. ريم الحسن",
-          specialty: "عيادة القلبية",
-          salary: 2800,
-          fee: 60,
-          photo: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=600&q=80"
-        },
-        {
-          id: "d3",
-          name: "د. مازن النجار",
-          specialty: "عيادة الأطفال",
-          salary: 2200,
-          fee: 40,
-          photo: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=600&q=80"
+    function doLogin() {
+      var u = document.getElementById("u").value.trim();
+      var p = document.getElementById("p").value.trim();
+      if ((u === "mohammad" && p === "0000") || (u === "admin" && p === "1234")) {
+        document.getElementById("err").style.display = "none";
+        document.getElementById("login-screen").style.display = "none";
+        document.getElementById("app-screen").style.display = "block";
+        if (!document.getElementById("a-date").value) {
+          document.getElementById("a-date").value = new Date().toISOString().slice(0, 10);
         }
-      ];
-
-      const DEFAULT_PATIENTS = [
-        {
-          id: "p1",
-          name: "ليلى منصور",
-          age: 32,
-          doctorId: "d1",
-          condition: "ألم في الركبة",
-          photo: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80"
-        },
-        {
-          id: "p2",
-          name: "أحمد درويش",
-          age: 45,
-          doctorId: "d2",
-          condition: "متابعة ضغط الدم",
-          photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80"
-        }
-      ];
-
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            return {
-              doctors: Array.isArray(parsed.doctors) ? parsed.doctors : DEFAULT_DOCTORS,
-              patients: Array.isArray(parsed.patients) ? parsed.patients : DEFAULT_PATIENTS,
-              appointments: Array.isArray(parsed.appointments) ? parsed.appointments : [],
-              latestAppointmentText: parsed.latestAppointmentText || ""
-            };
-          }
-        } catch (_) {}
-        return {
-          doctors: DEFAULT_DOCTORS,
-          patients: DEFAULT_PATIENTS,
-          appointments: [],
-          latestAppointmentText: ""
-        };
+        render();
+      } else {
+        document.getElementById("err").style.display = "block";
       }
+    }
 
-      let state = loadState();
+    function doLogout() {
+      document.getElementById("app-screen").style.display = "none";
+      document.getElementById("login-screen").style.display = "flex";
+    }
 
-      function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (_) {}
-      }
-
-      function showToast(msg) {
-        const toast = document.getElementById("toast");
-        if (!toast) return;
-        toast.textContent = msg;
-        toast.style.display = "block";
-        clearTimeout(window.__toastTimer);
-        window.__toastTimer = setTimeout(() => {
-          toast.style.display = "none";
-        }, 2800);
-      }
-
-      function countPatientsForDoctor(doctorId) {
-        return state.patients.filter((p) => p.doctorId === doctorId).length;
-      }
-
-      function getDoctorById(doctorId) {
-        return state.doctors.find((d) => d.id === doctorId);
-      }
-
-      function getPatientById(patientId) {
-        return state.patients.find((p) => p.id === patientId);
-      }
-
-      function renderKPIs() {
-        const kpiRow = document.getElementById("kpi-row");
-        if (!kpiRow) return;
-
-        const totalConsultations = state.doctors.reduce(
-          (sum, doc) => sum + countPatientsForDoctor(doc.id) * Number(doc.fee || 0),
-          0
-        );
-        const totalSalaries = state.doctors.reduce(
-          (sum, doc) => sum + Number(doc.salary || 0),
-          0
-        );
-        const netProfit = totalConsultations - totalSalaries;
-
-        kpiRow.innerHTML = `
-          <div class="stat-card">
-            <div style="color:var(--muted); font-size:13px; font-weight:700;">عدد الأطباء</div>
-            <div class="stat-val">${state.doctors.length}</div>
-          </div>
-          <div class="stat-card">
-            <div style="color:var(--muted); font-size:13px; font-weight:700;">عدد المرضى</div>
-            <div class="stat-val">${state.patients.length}</div>
-          </div>
-          <div class="stat-card">
-            <div style="color:var(--muted); font-size:13px; font-weight:700;">المواعيد المحجوزة</div>
-            <div class="stat-val">${state.appointments.length}</div>
-          </div>
-          <div class="stat-card">
-            <div style="color:var(--muted); font-size:13px; font-weight:700;">صافي الأرباح بعد الرواتب</div>
-            <div class="stat-val" style="color:${netProfit >= 0 ? "var(--success)" : "var(--danger)"};">${netProfit}$</div>
-          </div>
-        `;
-      }
-
-      function renderClinicFilter() {
-        const filterSelect = document.getElementById("clinic-filter");
-        if (!filterSelect) return;
-        const current = filterSelect.value || "ALL";
-        const specialties = Array.from(new Set(state.doctors.map((d) => d.specialty)));
-
-        filterSelect.innerHTML = <option value="ALL">كل العيادات والاختصاصات</option> +
-          specialties.map((s) => <option value="${s}">${s}</option>).join("");
-
-        if (specialties.includes(current)) {
-          filterSelect.value = current;
-        }
-      }
-
-      function renderDoctors() {
-        const grid = document.getElementById("doctors-grid");
-        const filterSelect = document.getElementById("clinic-filter");
-        if (!grid) return;
-
-        const selectedClinic = filterSelect ? filterSelect.value : "ALL";
-        const list = selectedClinic === "ALL"
-          ? state.doctors
-          : state.doctors.filter((d) => d.specialty === selectedClinic);
-
-        if (!list.length) {
-          grid.innerHTML = <p style="color:var(--muted);">لا يوجد أطباء في هذا القسم حالياً.</p>;
-          return;
-        }
-
-        grid.innerHTML = list.map((doc) => {
-          const patientCount = countPatientsForDoctor(doc.id);
-          const imgSrc = doc.photo && doc.photo.trim()
-            ? doc.photo.trim()
-            : "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=600&q=80";
-
-          return `
-            <div class="profile-card">
-              <img src="${imgSrc}" alt="${doc.name}" onerror="this.src='https://placehold.co/600x360/0d9488/ffffff?text=Doctor'" />
-              <div class="profile-body">
-                <div>
-                  <span class="pill">${doc.specialty}</span>
-                  <h3 style="margin:4px 0 6px;">${doc.name}</h3>
-                  <div style="font-size:13px; color:var(--muted);">الراتب الشهري: <strong>${doc.salary}$</strong> | المعاينة: <strong>${doc.fee}$</strong></div>
-                  <div class="count-badge">عدد مرضى الدكتور: ${patientCount}</div>
-                </div>
-                <div style="display:flex; gap:8px; margin-top:10px;">
-                  <button type="button" class="btn btn-outline" style="flex:1;" onclick="window.__editDoctor('${doc.id}')">تعديل</button>
-                  <button type="button" class="btn btn-danger" onclick="window.__deleteDoctor('${doc.id}')">حذف</button>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join("");
-      }
-
-      function renderDoctorSelects() {
-        const patDocSelect = document.getElementById("pat-doctor");
-        const apptDocSelect = document.getElementById("appt-doctor");
-        const options = state.doctors.map((d) => <option value="${d.id}">${d.name} (${d.specialty})</option>).join("");
-
-        if (patDocSelect) patDocSelect.innerHTML = options;
-        if (apptDocSelect) apptDocSelect.innerHTML = options;
-      }
-
-      function renderPatients() {
-        const grid = document.getElementById("patients-grid");
-        const apptPatSelect = document.getElementById("appt-patient");
-        if (!grid) return;
-
-        if (apptPatSelect) {
-          apptPatSelect.innerHTML = state.patients.map((p) => <option value="${p.id}">${p.name}</option>).join("");
-        }
-
-        if (!state.patients.length) {
-          grid.innerHTML = <p style="color:var(--muted);">لا يوجد مرضى مسجلون حالياً.</p>;
-          return;
-        }
-
-        grid.innerHTML = state.patients.map((pat) => {
-          const doc = getDoctorById(pat.doctorId);
-          const imgSrc = pat.photo && pat.photo.trim()
-            ? pat.photo.trim()
-            : "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80";
-
-          return `
-            <div class="profile-card">
-              <img src="${imgSrc}" alt="${pat.name}" onerror="this.src='https://placehold.co/600x360/0284c7/ffffff?text=Patient'" />
-              <div class="profile-body">
-                <div>
-                  <span class="pill">العمر: ${pat.age} سنة</span>
-                  <h3 style="margin:4px 0 6px;">${pat.name}</h3>
-                  <div style="font-size:13px; color:var(--muted);">الدكتور المتابع: <strong>${doc ? doc.name : "غير محدد"}</strong></div>
-                  <div style="font-size:13px; color:var(--muted); margin-top:4px;">الحالة: ${pat.condition || "متابعة عامة"}</div>
-                </div>
-                <div style="display:flex; gap:8px; margin-top:12px;">
-                  <button type="button" class="btn btn-outline" style="flex:1;" onclick="window.__editPatient('${pat.id}')">تعديل</button>
-                  <button type="button" class="btn btn-danger" onclick="window.__deletePatient('${pat.id}')">حذف</button>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join("");
-      }
-
-      function renderAppointments() {
-        const tbody = document.getElementById("appointments-tbody");
-        const latestBox = document.getElementById("latest-appointment-box");
-        if (!tbody) return;
-
-        if (latestBox) {
-          if (state.latestAppointmentText) {
-            latestBox.style.display = "block";
-            latestBox.textContent = state.latestAppointmentText;
-          } else {
-            latestBox.style.display = "none";
-          }
-        }
-
-        if (!state.appointments.length) {
-          tbody.innerHTML = <tr><td colspan="5" style="text-align:center; color:var(--muted);">لا توجد مواعيد محجوزة بعد.</td></tr>;
-          return;
-        }
-
-        tbody.innerHTML = state.appointments.map((appt) => {
-          const pat = getPatientById(appt.patientId);
-          const doc = getDoctorById(appt.doctorId);
-          return `
-            <tr>
-              <td><strong>${pat ? pat.name : "مريض"}</strong></td>
-              <td>${doc ? ${doc.name} — ${doc.specialty} : "طبيب"}</td>
-              <td>${appt.date} | ${appt.time}</td>
-              <td>${doc ? ${doc.fee}$ : "0$"}</td>
-              <td><button type="button" class="btn btn-danger" onclick="window.__deleteAppointment('${appt.id}')">إلغاء</button></td>
-            </tr>
-          `;
-        }).join("");
-      }
-
-      function renderAccounting() {
-        const kpis = document.getElementById("accounting-kpis");
-        const tbody = document.getElementById("accounting-tbody");
-        if (!kpis || !tbody) return;
-
-        let totalConsultations = 0;
-        let totalSalaries = 0;
-
-        const rowsHtml = state.doctors.map((doc) => {
-          const count = countPatientsForDoctor(doc.id);
-          const fee = Number(doc.fee || 0);
-          const salary = Number(doc.salary || 0);
-          const consultationsSum = count * fee;
-          const netClinic = consultationsSum - salary;
-
-          totalConsultations += consultationsSum;
-          totalSalaries += salary;
-
-          return `
-            <tr>
-              <td><strong>${doc.name}</strong></td>
-              <td>${doc.specialty}</td>
-              <td>${count}</td>
-              <td>${fee}$</td>
-              <td><strong>${consultationsSum}$</strong></td>
-              <td>${salary}$</td>
-              <td style="font-weight:800; color:${netClinic >= 0 ? "var(--success)" : "var(--danger)"};">${netClinic}$</td>
-            </tr>
-          `;
-        }).join("");
-
-        const netProfit = totalConsultations - totalSalaries;
-
-        kpis.innerHTML = `
-          <div class="stat-card">
-            <div style="color:var(--muted); font-size:13px; font-weight:700;">إجمالي المعاينات</div>
-            <div class="stat-val">${totalConsultations}$</div>
-          </div>
-          <div class="stat-card">
-            <div style="color:var(--muted); font-size:13px; font-weight:700;">إجمالي رواتب الأطباء</div>
-            <div class="stat-val" style="color:var(--danger);">${totalSalaries}$</div>
-          </div>
-          <div class="stat-card">
-            <div style="color:var(--muted); font-size:13px; font-weight:700;">صافي أرباح المشفى</div>
-            <div class="stat-val" style="color:${netProfit >= 0 ? "var(--success)" : "var(--danger)"};">${netProfit}$</div>
-          </div>
-        `;
-
-        tbody.innerHTML = rowsHtml || <tr><td colspan="7" style="text-align:center; color:var(--muted);">لا توجد بيانات محاسبية.</td></tr>;
-      }
-
-      function renderAll() {
-        renderKPIs();
-        renderClinicFilter();
-        renderDoctors();
-        renderDoctorSelects();
-        renderPatients();
-        renderAppointments();
-        renderAccounting();
-        saveState();
-      }
-
-      window.__editDoctor = function (id) {
-        const doc = getDoctorById(id);
-        if (!doc) return;
-        document.getElementById("doc-edit-id").value = doc.id;
-        document.getElementById("doc-name").value = doc.name;
-        document.getElementById("doc-specialty").value = doc.specialty;
-        document.getElementById("doc-salary").value = doc.salary;
-        document.getElementById("doc-fee").value = doc.fee;
-        document.getElementById("doc-photo").value = doc.photo || "";
-        document.getElementById("save-doc-btn").textContent = "حفظ التعديل";
-        document.getElementById("cancel-doc-btn").style.display = "inline-flex";
-      };
-
-      window.__deleteDoctor = function (id) {
-        state.doctors = state.doctors.filter((d) => d.id !== id);
-        renderAll();
-        showToast("تم حذف الدكتور");
-      };
-
-      window.__editPatient = function (id) {
-        const pat = getPatientById(id);
-        if (!pat) return;
-        document.getElementById("pat-edit-id").value = pat.id;
-        document.getElementById("pat-name").value = pat.name;
-        document.getElementById("pat-age").value = pat.age;
-        document.getElementById("pat-doctor").value = pat.doctorId;
-        document.getElementById("pat-condition").value = pat.condition || "";
-        document.getElementById("pat-photo").value = pat.photo || "";
-        document.getElementById("save-pat-btn").textContent = "حفظ التعديل";
-        document.getElementById("cancel-pat-btn").style.display = "inline-flex";
-      };
-
-      window.__deletePatient = function (id) {
-        state.patients = state.patients.filter((p) => p.id !== id);
-        renderAll();
-        showToast("تم حذف المريض وتحديث عدّاد الطبيب");
-      };
-
-      window.__deleteAppointment = function (id) {
-        state.appointments = state.appointments.filter((a) => a.id !== id);
-        renderAll();
-        showToast("تم إلغاء الموعد");
-      };
-
-      function handleLogin() {
-        const userInput = document.getElementById("login-user");
-        const passInput = document.getElementById("login-pass");
-        const errorEl = document.getElementById("login-error");
-        const loginScreen = document.getElementById("login-screen");
-        const appScreen = document.getElementById("app-screen");
-
-        const u = (userInput ? userInput.value : "").trim();
-        const p = (passInput ? passInput.value : "").trim();
-
-        const valid = AUTH_USERS.some((item) => item.user === u && item.pass === p);
-        if (!valid) {
-          if (errorEl) {
-            errorEl.textContent = "اسم المستخدم أو كلمة المرور غير صحيحة.";
-            errorEl.style.display = "block";
-          }
-          return;
-        }
-
-        if (errorEl) errorEl.style.display = "none";
-        if (loginScreen) loginScreen.style.display = "none";
-        if (appScreen) appScreen.style.display = "block";
-
-        const dateInput = document.getElementById("appt-date");
-        if (dateInput && !dateInput.value) {
-          dateInput.value = new Date().toISOString().split("T")[0];
-        }
-
-        renderAll();
-      }
-
-      document.getElementById("login-btn")?.addEventListener("click", handleLogin);
-      document.getElementById("login-pass")?.addEventListener("keydown", function (e) {
-        if (e.key === "Enter") handleLogin();
+    function showTab(name, btn) {
+      ["doctors", "patients", "appointments", "accounting"].forEach(function (t) {
+        document.getElementById("sec-" + t).style.display = (t === name) ? "block" : "none";
       });
+      var btns = document.querySelectorAll(".tab-btn");
+      for (var i = 0; i < btns.length; i++) btns[i].classList.remove("active");
+      if (btn) btn.classList.add("active");
+    }
 
-      document.getElementById("logout-btn")?.addEventListener("click", function () {
-        document.getElementById("app-screen").style.display = "none";
-        document.getElementById("login-screen").style.display = "flex";
-      });
+    function countPat(docId) {
+      return db.patients.filter(function (x) { return x.docId === docId; }).length;
+    }
 
-      document.querySelectorAll(".nav-btn").forEach((btn) => {
-        btn.addEventListener("click", function () {
-          document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
+    function getDoc(id) {
+      for (var i = 0; i < db.doctors.length; i++) if (db.doctors[i].id === id) return db.doctors[i];
+      return null;
+    }
 
-          const tab = btn.getAttribute("data-tab");
-          ["doctors", "patients", "appointments", "accounting"].forEach((t) => {
-            const el = document.getElementById(tab-${t});
-            if (el) el.style.display = t === tab ? "block" : "none";
-          });
-        });
-      });
+    function getPat(id) {
+      for (var i = 0; i < db.patients.length; i++) if (db.patients[i].id === id) return db.patients[i];
+      return null;
+    }
 
-      document.getElementById("clinic-filter")?.addEventListener("change", renderDoctors);
+    function addDoctor() {
+      var name = document.getElementById("d-name").value.trim();
+      var clinic = document.getElementById("d-clinic").value.trim() || "عيادة عامة";
+      var sal = Number(document.getElementById("d-sal").value || 0);
+      var fee = Number(document.getElementById("d-fee").value || 0);
+      if (!name) return;
+      db.doctors.push({ id: "d" + Date.now(), name: name, clinic: clinic, sal: sal, fee: fee });
+      document.getElementById("d-name").value = "";
+      render();
+    }
 
-      document.getElementById("save-doc-btn")?.addEventListener("click", function () {
-        const editId = document.getElementById("doc-edit-id").value;
-        const name = document.getElementById("doc-name").value.trim();
-        const specialty = document.getElementById("doc-specialty").value;
-        const salary = Number(document.getElementById("doc-salary").value || 0);
-        const fee = Number(document.getElementById("doc-fee").value || 0);
-        const photo = document.getElementById("doc-photo").value.trim();
+    function delDoctor(id) {
+      db.doctors = db.doctors.filter(function (x) { return x.id !== id; });
+      render();
+    }
 
-        if (!name) {
-          showToast("يرجى إدخال اسم الدكتور");
-          return;
-        }
+    function addPatient() {
+      var name = document.getElementById("p-name").value.trim();
+      var age = Number(document.getElementById("p-age").value || 0);
+      var docId = document.getElementById("p-doc").value;
+      if (!name || !docId) return;
+      db.patients.push({ id: "p" + Date.now(), name: name, age: age, docId: docId });
+      document.getElementById("p-name").value = "";
+      render();
+    }
 
-        if (editId) {
-          const doc = getDoctorById(editId);
-          if (doc) {
-            doc.name = name;
-            doc.specialty = specialty;
-            doc.salary = salary;
-            doc.fee = fee;
-            doc.photo = photo;
-          }
-          showToast("تم تعديل بيانات الدكتور");
-        } else {
-          state.doctors.push({
-            id: "d_" + Date.now(),
-            name,
-            specialty,
-            salary,
-            fee,
-            photo
-          });
-          showToast("تمت إضافة الدكتور بنجاح");
-        }
+    function delPatient(id) {
+      db.patients = db.patients.filter(function (x) { return x.id !== id; });
+      render();
+    }
 
-        document.getElementById("doc-edit-id").value = "";
-        document.getElementById("doc-name").value = "";
-        document.getElementById("doc-salary").value = "";
-        document.getElementById("doc-fee").value = "";
-        document.getElementById("doc-photo").value = "";
-        document.getElementById("save-doc-btn").textContent = "إضافة دكتور";
-        document.getElementById("cancel-doc-btn").style.display = "none";
+    function addAppt() {
+      var patId = document.getElementById("a-pat").value;
+      var docId = document.getElementById("a-doc").value;
+      var date = document.getElementById("a-date").value;
+      var time = document.getElementById("a-time").value;
+      if (!patId || !docId || !date || !time) return;
+      var pat = getPat(patId);
+      var doc = getDoc(docId);
+      db.appts.unshift({ id: "a" + Date.now(), patId: patId, docId: docId, date: date, time: time });
+      db.lastMsg = "تم تأكيد موعد (" + (pat ? pat.name : "") + ") مع (" + (doc ? doc.name : "") + ") يوم " + date + " الساعة " + time;
+      render();
+    }
 
-        renderAll();
-      });
+    function delAppt(id) {
+      db.appts = db.appts.filter(function (x) { return x.id !== id; });
+      render();
+    }
 
-      document.getElementById("cancel-doc-btn")?.addEventListener("click", function () {
-        document.getElementById("doc-edit-id").value = "";
-        document.getElementById("doc-name").value = "";
-        document.getElementById("doc-salary").value = "";
-        document.getElementById("doc-fee").value = "";
-        document.getElementById("doc-photo").value = "";
-        document.getElementById("save-doc-btn").textContent = "إضافة دكتور";
-        this.style.display = "none";
-      });
+    function render() {
+      var td = document.getElementById("t-doctors");
+      td.innerHTML = db.doctors.map(function (d) {
+        return "<tr><td>" + d.name + "</td><td>" + d.clinic + "</td><td>" + countPat(d.id) + "</td><td>" + d.sal + "$</td><td>" + d.fee + "$</td><td><button class='del-btn' type='button' onclick='delDoctor(\"" + d.id + "\")'>حذف</button></td></tr>";
+      }).join("");
 
-      document.getElementById("save-pat-btn")?.addEventListener("click", function () {
-        const editId = document.getElementById("pat-edit-id").value;
-        const name = document.getElementById("pat-name").value.trim();
-        const age = Number(document.getElementById("pat-age").value || 0);
-        const doctorId = document.getElementById("pat-doctor").value;
-        const condition = document.getElementById("pat-condition").value.trim();
-        const photo = document.getElementById("pat-photo").value.trim();
+      var opts = db.doctors.map(function (d) {
+        return "<option value='" + d.id + "'>" + d.name + "</option>";
+      }).join("");
+      document.getElementById("p-doc").innerHTML = opts;
+      document.getElementById("a-doc").innerHTML = opts;
 
-        if (!name || !doctorId) {
-          showToast("يرجى إدخال اسم المريض واختيار الدكتور");
-          return;
-        }
+      var tp = document.getElementById("t-patients");
+      tp.innerHTML = db.patients.map(function (p) {
+        var d = getDoc(p.docId);
+        return "<tr><td>" + p.name + "</td><td>" + p.age + "</td><td>" + (d ? d.name : "-") + "</td><td><button class='del-btn' type='button' onclick='delPatient(\"" + p.id + "\")'>حذف</button></td></tr>";
+      }).join("");
 
-        if (editId) {
-          const pat = getPatientById(editId);
-          if (pat) {
-            pat.name = name;
-            pat.age = age;
-            pat.doctorId = doctorId;
-            pat.condition = condition;
-            pat.photo = photo;
-          }
-          showToast("تم تعديل بيانات المريض");
-        } else {
-          state.patients.push({
-            id: "p_" + Date.now(),
-            name,
-            age,
-            doctorId,
-            condition,
-            photo
-          });
-          showToast("تم تسجيل المريض بنجاح");
-        }
+      document.getElementById("a-pat").innerHTML = db.patients.map(function (p) {
+        return "<option value='" + p.id + "'>" + p.name + "</option>";
+      }).join("");
 
-        document.getElementById("pat-edit-id").value = "";
-        document.getElementById("pat-name").value = "";
-        document.getElementById("pat-age").value = "";
-        document.getElementById("pat-condition").value = "";
-        document.getElementById("pat-photo").value = "";
-        document.getElementById("save-pat-btn").textContent = "تسجيل مريض";
-        document.getElementById("cancel-pat-btn").style.display = "none";
+      document.getElementById("a-msg").textContent = db.lastMsg;
+      var ta = document.getElementById("t-appts");
+      ta.innerHTML = db.appts.map(function (a) {
+        var p = getPat(a.patId);
+        var d = getDoc(a.docId);
+        return "<tr><td>" + (p ? p.name : "-") + "</td><td>" + (d ? d.name : "-") + "</td><td>" + a.date + " - " + a.time + "</td><td><button class='del-btn' type='button' onclick='delAppt(\"" + a.id + "\")'>حذف</button></td></tr>";
+      }).join("");
 
-        renderAll();
-      });
-
-      document.getElementById("cancel-pat-btn")?.addEventListener("click", function () {
-        document.getElementById("pat-edit-id").value = "";
-        document.getElementById("pat-name").value = "";
-        document.getElementById("pat-age").value = "";
-        document.getElementById("pat-condition").value = "";
-        document.getElementById("pat-photo").value = "";
-        document.getElementById("save-pat-btn").textContent = "تسجيل مريض";
-        this.style.display = "none";
-      });
-
-      document.getElementById("book-appt-btn")?.addEventListener("click", function () {
-        const patientId = document.getElementById("appt-patient").value;
-        const doctorId = document.getElementById("appt-doctor").value;
-        const date = document.getElementById("appt-date").value;
-        const time = document.getElementById("appt-time").value;
-
-        if (!patientId || !doctorId || !date || !time) {
-          showToast("يرجى تعبئة جميع حقول الموعد");
-          return;
-        }
-
-        const pat = getPatientById(patientId);
-        const doc = getDoctorById(doctorId);
-
-        state.appointments.unshift({
-          id: "a_" + Date.now(),
-          patientId,
-          doctorId,
-          date,
-          time
-        });
-
-        state.latestAppointmentText = ✅ تم تأكيد موعد المريض (${pat ? pat.name : ""}) مع (${doc ? doc.name : ""}) بتاريخ ${date} الساعة ${time}.;
-
-        renderAll();
-        showToast("تم حجز الموعد بنجاح");
-      });
-    })();
+      var sumFee = 0, sumSal = 0;
+      var tacc = document.getElementById("t-acc");
+      tacc.innerHTML = db.doctors.map(function (d) {
+        var c = countPat(d.id);
+        var tot = c * d.fee;
+        var net = tot - d.sal;
+        sumFee += tot;
+        sumSal += d.sal;
+        return "<tr><td>" + d.name + "</td><td>" + c + "</td><td>" + tot + "$</td><td>" + d.sal + "$</td><td>" + net + "$</td></tr>";
+      }).join("");
+      document.getElementById("acc-summary").textContent = "المعاينات: " + sumFee + "$ | الرواتب: " + sumSal + "$ | صافي الربح: " + (sumFee - sumSal) + "$";
+    }
   </script>
 </body>
 </html>
