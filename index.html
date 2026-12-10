@@ -584,3 +584,586 @@
   </section>
 
   <div id="toast" class="toast"></div>
+  <script>
+    (function () {
+      const STORAGE_KEY = "al_hayat_hospital_state_v1";
+      const AUTH_USERS = [
+        { user: "mohammad", pass: "0000" },
+        { user: "admin", pass: "1234" }
+      ];
+
+      const DEFAULT_DOCTORS = [
+        {
+          id: "d1",
+          name: "د. سامر الخطيب",
+          specialty: "عيادة العظمية",
+          salary: 2500,
+          fee: 50,
+          photo: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=600&q=80"
+        },
+        {
+          id: "d2",
+          name: "د. ريم الحسن",
+          specialty: "عيادة القلبية",
+          salary: 2800,
+          fee: 60,
+          photo: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=600&q=80"
+        },
+        {
+          id: "d3",
+          name: "د. مازن النجار",
+          specialty: "عيادة الأطفال",
+          salary: 2200,
+          fee: 40,
+          photo: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=600&q=80"
+        }
+      ];
+
+      const DEFAULT_PATIENTS = [
+        {
+          id: "p1",
+          name: "ليلى منصور",
+          age: 32,
+          doctorId: "d1",
+          condition: "ألم في الركبة",
+          photo: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80"
+        },
+        {
+          id: "p2",
+          name: "أحمد درويش",
+          age: 45,
+          doctorId: "d2",
+          condition: "متابعة ضغط الدم",
+          photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80"
+        }
+      ];
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              doctors: Array.isArray(parsed.doctors) ? parsed.doctors : DEFAULT_DOCTORS,
+              patients: Array.isArray(parsed.patients) ? parsed.patients : DEFAULT_PATIENTS,
+              appointments: Array.isArray(parsed.appointments) ? parsed.appointments : [],
+              latestAppointmentText: parsed.latestAppointmentText || ""
+            };
+          }
+        } catch (_) {}
+        return {
+          doctors: DEFAULT_DOCTORS,
+          patients: DEFAULT_PATIENTS,
+          appointments: [],
+          latestAppointmentText: ""
+        };
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.style.display = "block";
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => {
+          toast.style.display = "none";
+        }, 2800);
+      }
+
+      function countPatientsForDoctor(doctorId) {
+        return state.patients.filter((p) => p.doctorId === doctorId).length;
+      }
+
+      function getDoctorById(doctorId) {
+        return state.doctors.find((d) => d.id === doctorId);
+      }
+
+      function getPatientById(patientId) {
+        return state.patients.find((p) => p.id === patientId);
+      }
+
+      function renderKPIs() {
+        const kpiRow = document.getElementById("kpi-row");
+        if (!kpiRow) return;
+
+        const totalConsultations = state.doctors.reduce(
+          (sum, doc) => sum + countPatientsForDoctor(doc.id) * Number(doc.fee || 0),
+          0
+        );
+        const totalSalaries = state.doctors.reduce(
+          (sum, doc) => sum + Number(doc.salary || 0),
+          0
+        );
+        const netProfit = totalConsultations - totalSalaries;
+
+        kpiRow.innerHTML = `
+          <div class="stat-card">
+            <div style="color:var(--muted); font-size:13px; font-weight:700;">عدد الأطباء</div>
+            <div class="stat-val">${state.doctors.length}</div>
+          </div>
+          <div class="stat-card">
+            <div style="color:var(--muted); font-size:13px; font-weight:700;">عدد المرضى</div>
+            <div class="stat-val">${state.patients.length}</div>
+          </div>
+          <div class="stat-card">
+            <div style="color:var(--muted); font-size:13px; font-weight:700;">المواعيد المحجوزة</div>
+            <div class="stat-val">${state.appointments.length}</div>
+          </div>
+          <div class="stat-card">
+            <div style="color:var(--muted); font-size:13px; font-weight:700;">صافي الأرباح بعد الرواتب</div>
+            <div class="stat-val" style="color:${netProfit >= 0 ? "var(--success)" : "var(--danger)"};">${netProfit}$</div>
+          </div>
+        `;
+      }
+
+      function renderClinicFilter() {
+        const filterSelect = document.getElementById("clinic-filter");
+        if (!filterSelect) return;
+        const current = filterSelect.value || "ALL";
+        const specialties = Array.from(new Set(state.doctors.map((d) => d.specialty)));
+
+        filterSelect.innerHTML = <option value="ALL">كل العيادات والاختصاصات</option> +
+          specialties.map((s) => <option value="${s}">${s}</option>).join("");
+
+        if (specialties.includes(current)) {
+          filterSelect.value = current;
+        }
+      }
+
+      function renderDoctors() {
+        const grid = document.getElementById("doctors-grid");
+        const filterSelect = document.getElementById("clinic-filter");
+        if (!grid) return;
+
+        const selectedClinic = filterSelect ? filterSelect.value : "ALL";
+        const list = selectedClinic === "ALL"
+          ? state.doctors
+          : state.doctors.filter((d) => d.specialty === selectedClinic);
+
+        if (!list.length) {
+          grid.innerHTML = <p style="color:var(--muted);">لا يوجد أطباء في هذا القسم حالياً.</p>;
+          return;
+        }
+
+        grid.innerHTML = list.map((doc) => {
+          const patientCount = countPatientsForDoctor(doc.id);
+          const imgSrc = doc.photo && doc.photo.trim()
+            ? doc.photo.trim()
+            : "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=600&q=80";
+
+          return `
+            <div class="profile-card">
+              <img src="${imgSrc}" alt="${doc.name}" onerror="this.src='https://placehold.co/600x360/0d9488/ffffff?text=Doctor'" />
+              <div class="profile-body">
+                <div>
+                  <span class="pill">${doc.specialty}</span>
+                  <h3 style="margin:4px 0 6px;">${doc.name}</h3>
+                  <div style="font-size:13px; color:var(--muted);">الراتب الشهري: <strong>${doc.salary}$</strong> | المعاينة: <strong>${doc.fee}$</strong></div>
+                  <div class="count-badge">عدد مرضى الدكتور: ${patientCount}</div>
+                </div>
+                <div style="display:flex; gap:8px; margin-top:10px;">
+                  <button type="button" class="btn btn-outline" style="flex:1;" onclick="window.__editDoctor('${doc.id}')">تعديل</button>
+                  <button type="button" class="btn btn-danger" onclick="window.__deleteDoctor('${doc.id}')">حذف</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderDoctorSelects() {
+        const patDocSelect = document.getElementById("pat-doctor");
+        const apptDocSelect = document.getElementById("appt-doctor");
+        const options = state.doctors.map((d) => <option value="${d.id}">${d.name} (${d.specialty})</option>).join("");
+
+        if (patDocSelect) patDocSelect.innerHTML = options;
+        if (apptDocSelect) apptDocSelect.innerHTML = options;
+      }
+
+      function renderPatients() {
+        const grid = document.getElementById("patients-grid");
+        const apptPatSelect = document.getElementById("appt-patient");
+        if (!grid) return;
+
+        if (apptPatSelect) {
+          apptPatSelect.innerHTML = state.patients.map((p) => <option value="${p.id}">${p.name}</option>).join("");
+        }
+
+        if (!state.patients.length) {
+          grid.innerHTML = <p style="color:var(--muted);">لا يوجد مرضى مسجلون حالياً.</p>;
+          return;
+        }
+
+        grid.innerHTML = state.patients.map((pat) => {
+          const doc = getDoctorById(pat.doctorId);
+          const imgSrc = pat.photo && pat.photo.trim()
+            ? pat.photo.trim()
+            : "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80";
+
+          return `
+            <div class="profile-card">
+              <img src="${imgSrc}" alt="${pat.name}" onerror="this.src='https://placehold.co/600x360/0284c7/ffffff?text=Patient'" />
+              <div class="profile-body">
+                <div>
+                  <span class="pill">العمر: ${pat.age} سنة</span>
+                  <h3 style="margin:4px 0 6px;">${pat.name}</h3>
+                  <div style="font-size:13px; color:var(--muted);">الدكتور المتابع: <strong>${doc ? doc.name : "غير محدد"}</strong></div>
+                  <div style="font-size:13px; color:var(--muted); margin-top:4px;">الحالة: ${pat.condition || "متابعة عامة"}</div>
+                </div>
+                <div style="display:flex; gap:8px; margin-top:12px;">
+                  <button type="button" class="btn btn-outline" style="flex:1;" onclick="window.__editPatient('${pat.id}')">تعديل</button>
+                  <button type="button" class="btn btn-danger" onclick="window.__deletePatient('${pat.id}')">حذف</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderAppointments() {
+        const tbody = document.getElementById("appointments-tbody");
+        const latestBox = document.getElementById("latest-appointment-box");
+        if (!tbody) return;
+
+        if (latestBox) {
+          if (state.latestAppointmentText) {
+            latestBox.style.display = "block";
+            latestBox.textContent = state.latestAppointmentText;
+          } else {
+            latestBox.style.display = "none";
+          }
+        }
+
+        if (!state.appointments.length) {
+          tbody.innerHTML = <tr><td colspan="5" style="text-align:center; color:var(--muted);">لا توجد مواعيد محجوزة بعد.</td></tr>;
+          return;
+        }
+
+        tbody.innerHTML = state.appointments.map((appt) => {
+          const pat = getPatientById(appt.patientId);
+          const doc = getDoctorById(appt.doctorId);
+          return `
+            <tr>
+              <td><strong>${pat ? pat.name : "مريض"}</strong></td>
+              <td>${doc ? ${doc.name} — ${doc.specialty} : "طبيب"}</td>
+              <td>${appt.date} | ${appt.time}</td>
+              <td>${doc ? ${doc.fee}$ : "0$"}</td>
+              <td><button type="button" class="btn btn-danger" onclick="window.__deleteAppointment('${appt.id}')">إلغاء</button></td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function renderAccounting() {
+        const kpis = document.getElementById("accounting-kpis");
+        const tbody = document.getElementById("accounting-tbody");
+        if (!kpis || !tbody) return;
+
+        let totalConsultations = 0;
+        let totalSalaries = 0;
+
+        const rowsHtml = state.doctors.map((doc) => {
+          const count = countPatientsForDoctor(doc.id);
+          const fee = Number(doc.fee || 0);
+          const salary = Number(doc.salary || 0);
+          const consultationsSum = count * fee;
+          const netClinic = consultationsSum - salary;
+
+          totalConsultations += consultationsSum;
+          totalSalaries += salary;
+
+          return `
+            <tr>
+              <td><strong>${doc.name}</strong></td>
+              <td>${doc.specialty}</td>
+              <td>${count}</td>
+              <td>${fee}$</td>
+              <td><strong>${consultationsSum}$</strong></td>
+              <td>${salary}$</td>
+              <td style="font-weight:800; color:${netClinic >= 0 ? "var(--success)" : "var(--danger)"};">${netClinic}$</td>
+            </tr>
+          `;
+        }).join("");
+
+        const netProfit = totalConsultations - totalSalaries;
+
+        kpis.innerHTML = `
+          <div class="stat-card">
+            <div style="color:var(--muted); font-size:13px; font-weight:700;">إجمالي المعاينات</div>
+            <div class="stat-val">${totalConsultations}$</div>
+          </div>
+          <div class="stat-card">
+            <div style="color:var(--muted); font-size:13px; font-weight:700;">إجمالي رواتب الأطباء</div>
+            <div class="stat-val" style="color:var(--danger);">${totalSalaries}$</div>
+          </div>
+          <div class="stat-card">
+            <div style="color:var(--muted); font-size:13px; font-weight:700;">صافي أرباح المشفى</div>
+            <div class="stat-val" style="color:${netProfit >= 0 ? "var(--success)" : "var(--danger)"};">${netProfit}$</div>
+          </div>
+        `;
+
+        tbody.innerHTML = rowsHtml || <tr><td colspan="7" style="text-align:center; color:var(--muted);">لا توجد بيانات محاسبية.</td></tr>;
+      }
+
+      function renderAll() {
+        renderKPIs();
+        renderClinicFilter();
+        renderDoctors();
+        renderDoctorSelects();
+        renderPatients();
+        renderAppointments();
+        renderAccounting();
+        saveState();
+      }
+
+      window.__editDoctor = function (id) {
+        const doc = getDoctorById(id);
+        if (!doc) return;
+        document.getElementById("doc-edit-id").value = doc.id;
+        document.getElementById("doc-name").value = doc.name;
+        document.getElementById("doc-specialty").value = doc.specialty;
+        document.getElementById("doc-salary").value = doc.salary;
+        document.getElementById("doc-fee").value = doc.fee;
+        document.getElementById("doc-photo").value = doc.photo || "";
+        document.getElementById("save-doc-btn").textContent = "حفظ التعديل";
+        document.getElementById("cancel-doc-btn").style.display = "inline-flex";
+      };
+
+      window.__deleteDoctor = function (id) {
+        state.doctors = state.doctors.filter((d) => d.id !== id);
+        renderAll();
+        showToast("تم حذف الدكتور");
+      };
+
+      window.__editPatient = function (id) {
+        const pat = getPatientById(id);
+        if (!pat) return;
+        document.getElementById("pat-edit-id").value = pat.id;
+        document.getElementById("pat-name").value = pat.name;
+        document.getElementById("pat-age").value = pat.age;
+        document.getElementById("pat-doctor").value = pat.doctorId;
+        document.getElementById("pat-condition").value = pat.condition || "";
+        document.getElementById("pat-photo").value = pat.photo || "";
+        document.getElementById("save-pat-btn").textContent = "حفظ التعديل";
+        document.getElementById("cancel-pat-btn").style.display = "inline-flex";
+      };
+
+      window.__deletePatient = function (id) {
+        state.patients = state.patients.filter((p) => p.id !== id);
+        renderAll();
+        showToast("تم حذف المريض وتحديث عدّاد الطبيب");
+      };
+
+      window.__deleteAppointment = function (id) {
+        state.appointments = state.appointments.filter((a) => a.id !== id);
+        renderAll();
+        showToast("تم إلغاء الموعد");
+      };
+
+      function handleLogin() {
+        const userInput = document.getElementById("login-user");
+        const passInput = document.getElementById("login-pass");
+        const errorEl = document.getElementById("login-error");
+        const loginScreen = document.getElementById("login-screen");
+        const appScreen = document.getElementById("app-screen");
+
+        const u = (userInput ? userInput.value : "").trim();
+        const p = (passInput ? passInput.value : "").trim();
+
+        const valid = AUTH_USERS.some((item) => item.user === u && item.pass === p);
+        if (!valid) {
+          if (errorEl) {
+            errorEl.textContent = "اسم المستخدم أو كلمة المرور غير صحيحة.";
+            errorEl.style.display = "block";
+          }
+          return;
+        }
+
+        if (errorEl) errorEl.style.display = "none";
+        if (loginScreen) loginScreen.style.display = "none";
+        if (appScreen) appScreen.style.display = "block";
+
+        const dateInput = document.getElementById("appt-date");
+        if (dateInput && !dateInput.value) {
+          dateInput.value = new Date().toISOString().split("T")[0];
+        }
+
+        renderAll();
+      }
+
+      document.getElementById("login-btn")?.addEventListener("click", handleLogin);
+      document.getElementById("login-pass")?.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") handleLogin();
+      });
+
+      document.getElementById("logout-btn")?.addEventListener("click", function () {
+        document.getElementById("app-screen").style.display = "none";
+        document.getElementById("login-screen").style.display = "flex";
+      });
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+
+          const tab = btn.getAttribute("data-tab");
+          ["doctors", "patients", "appointments", "accounting"].forEach((t) => {
+            const el = document.getElementById(tab-${t});
+            if (el) el.style.display = t === tab ? "block" : "none";
+          });
+        });
+      });
+
+      document.getElementById("clinic-filter")?.addEventListener("change", renderDoctors);
+
+      document.getElementById("save-doc-btn")?.addEventListener("click", function () {
+        const editId = document.getElementById("doc-edit-id").value;
+        const name = document.getElementById("doc-name").value.trim();
+        const specialty = document.getElementById("doc-specialty").value;
+        const salary = Number(document.getElementById("doc-salary").value || 0);
+        const fee = Number(document.getElementById("doc-fee").value || 0);
+        const photo = document.getElementById("doc-photo").value.trim();
+
+        if (!name) {
+          showToast("يرجى إدخال اسم الدكتور");
+          return;
+        }
+
+        if (editId) {
+          const doc = getDoctorById(editId);
+          if (doc) {
+            doc.name = name;
+            doc.specialty = specialty;
+            doc.salary = salary;
+            doc.fee = fee;
+            doc.photo = photo;
+          }
+          showToast("تم تعديل بيانات الدكتور");
+        } else {
+          state.doctors.push({
+            id: "d_" + Date.now(),
+            name,
+            specialty,
+            salary,
+            fee,
+            photo
+          });
+          showToast("تمت إضافة الدكتور بنجاح");
+        }
+
+        document.getElementById("doc-edit-id").value = "";
+        document.getElementById("doc-name").value = "";
+        document.getElementById("doc-salary").value = "";
+        document.getElementById("doc-fee").value = "";
+        document.getElementById("doc-photo").value = "";
+        document.getElementById("save-doc-btn").textContent = "إضافة دكتور";
+        document.getElementById("cancel-doc-btn").style.display = "none";
+
+        renderAll();
+      });
+
+      document.getElementById("cancel-doc-btn")?.addEventListener("click", function () {
+        document.getElementById("doc-edit-id").value = "";
+        document.getElementById("doc-name").value = "";
+        document.getElementById("doc-salary").value = "";
+        document.getElementById("doc-fee").value = "";
+        document.getElementById("doc-photo").value = "";
+        document.getElementById("save-doc-btn").textContent = "إضافة دكتور";
+        this.style.display = "none";
+      });
+
+      document.getElementById("save-pat-btn")?.addEventListener("click", function () {
+        const editId = document.getElementById("pat-edit-id").value;
+        const name = document.getElementById("pat-name").value.trim();
+        const age = Number(document.getElementById("pat-age").value || 0);
+        const doctorId = document.getElementById("pat-doctor").value;
+        const condition = document.getElementById("pat-condition").value.trim();
+        const photo = document.getElementById("pat-photo").value.trim();
+
+        if (!name || !doctorId) {
+          showToast("يرجى إدخال اسم المريض واختيار الدكتور");
+          return;
+        }
+
+        if (editId) {
+          const pat = getPatientById(editId);
+          if (pat) {
+            pat.name = name;
+            pat.age = age;
+            pat.doctorId = doctorId;
+            pat.condition = condition;
+            pat.photo = photo;
+          }
+          showToast("تم تعديل بيانات المريض");
+        } else {
+          state.patients.push({
+            id: "p_" + Date.now(),
+            name,
+            age,
+            doctorId,
+            condition,
+            photo
+          });
+          showToast("تم تسجيل المريض بنجاح");
+        }
+
+        document.getElementById("pat-edit-id").value = "";
+        document.getElementById("pat-name").value = "";
+        document.getElementById("pat-age").value = "";
+        document.getElementById("pat-condition").value = "";
+        document.getElementById("pat-photo").value = "";
+        document.getElementById("save-pat-btn").textContent = "تسجيل مريض";
+        document.getElementById("cancel-pat-btn").style.display = "none";
+
+        renderAll();
+      });
+
+      document.getElementById("cancel-pat-btn")?.addEventListener("click", function () {
+        document.getElementById("pat-edit-id").value = "";
+        document.getElementById("pat-name").value = "";
+        document.getElementById("pat-age").value = "";
+        document.getElementById("pat-condition").value = "";
+        document.getElementById("pat-photo").value = "";
+        document.getElementById("save-pat-btn").textContent = "تسجيل مريض";
+        this.style.display = "none";
+      });
+
+      document.getElementById("book-appt-btn")?.addEventListener("click", function () {
+        const patientId = document.getElementById("appt-patient").value;
+        const doctorId = document.getElementById("appt-doctor").value;
+        const date = document.getElementById("appt-date").value;
+        const time = document.getElementById("appt-time").value;
+
+        if (!patientId || !doctorId || !date || !time) {
+          showToast("يرجى تعبئة جميع حقول الموعد");
+          return;
+        }
+
+        const pat = getPatientById(patientId);
+        const doc = getDoctorById(doctorId);
+
+        state.appointments.unshift({
+          id: "a_" + Date.now(),
+          patientId,
+          doctorId,
+          date,
+          time
+        });
+
+        state.latestAppointmentText = ✅ تم تأكيد موعد المريض (${pat ? pat.name : ""}) مع (${doc ? doc.name : ""}) بتاريخ ${date} الساعة ${time}.;
+
+        renderAll();
+        showToast("تم حجز الموعد بنجاح");
+      });
+    })();
+  </script>
+</body>
+</html>
